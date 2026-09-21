@@ -84,8 +84,9 @@ export const HelpContent = () => (
 
     <Section emoji="🔊" title="Pronunciación">
       <p>
-        Cada altavoz pronuncia con una voz neuronal local (Piper, sin internet) o con las voces del
-        navegador — se elige arriba a la derecha. El botón <strong>«🔊 auto»</strong> de la sesión
+        Cada altavoz pronuncia con una voz neuronal en inglés americano (generada en el servidor
+        y cacheada: instantánea tras la primera vez) o con las voces del navegador — se elige
+        arriba a la derecha. El botón <strong>«🔊 auto»</strong> de la sesión
         pronuncia solo: la palabra al aparecer (EN → ES) o al revelarse (ES → EN y Contexto).
       </p>
     </Section>

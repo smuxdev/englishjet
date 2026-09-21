@@ -1,7 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
@@ -107,6 +106,7 @@ function resolveApiRoute(pathname: string): { file: string; params: Record<strin
   if (parts[0] === 'cards' && parts.length === 2 && parts[1] === 'import') return { file: '/api/cards/import.ts', params: {} }
   if (parts[0] === 'cards' && parts.length === 2) return { file: '/api/cards/[id].ts', params: { id: parts[1] } }
   if (parts[0] === 'activity' && parts.length === 1) return { file: '/api/activity.ts', params: {} }
+  if (parts[0] === 'tts' && parts.length === 1) return { file: '/api/tts.ts', params: {} }
   return null
 }
 
@@ -183,15 +183,5 @@ export default defineConfig({
     tailwindcss(),
     csvEditApi(),
     devApi(),
-    // piper-tts-web carga workers/wasm desde rutas fijas (/onnx/, /piper/, /worker/):
-    // se copian desde node_modules para que sigan la versión del paquete.
-    // stripBase aplana la copia (sin él quedarían en dist/onnx/node_modules/...).
-    viteStaticCopy({
-      targets: [
-        { src: 'node_modules/piper-tts-web/dist/onnx/*', dest: 'onnx', rename: { stripBase: true } },
-        { src: 'node_modules/piper-tts-web/dist/piper/*', dest: 'piper', rename: { stripBase: true } },
-        { src: 'node_modules/piper-tts-web/dist/worker/*', dest: 'worker', rename: { stripBase: true } },
-      ],
-    }),
   ],
 })

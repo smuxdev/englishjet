@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Word } from "../types/vocabulary";
 import type { StudyDirection } from "../hooks/vocabularyContext";
 import { useVocabularyStorage } from "../hooks/vocabularyContext";
-import { speakPiper, speakNative, isPiperVoice } from "../services/piper";
+import { speakEnglish, isServerVoice } from "../services/tts";
 
 interface StudyCardProps {
   word: Word;
@@ -25,16 +25,12 @@ const Pronunciation = ({ ipa }: { ipa: string }) => (
 
 export const StudyCard = ({ word, example, exampleIsMine = false, direction, revealed, onReveal, showRevealButton = true }: StudyCardProps) => {
   const { selectedVoice, voices } = useVocabularyStorage();
-  const ready = voices.length > 0 || isPiperVoice(selectedVoice);
+  const ready = voices.length > 0 || isServerVoice(selectedVoice);
   const [loading, setLoading] = useState(false);
 
   const handleSpeak = async (text: string) => {
-    if (isPiperVoice(selectedVoice)) {
-      setLoading(true);
-      try { await speakPiper(text); } finally { setLoading(false); }
-    } else {
-      speakNative(text, selectedVoice, voices);
-    }
+    setLoading(true);
+    try { await speakEnglish(text, selectedVoice, voices); } finally { setLoading(false); }
   };
 
   const SpeakerIcon = loading ? (

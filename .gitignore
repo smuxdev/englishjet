@@ -12,13 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Modelo TTS (Piper/sherpa-onnx, ~80 MB): lo descarga scripts/download-voice.mjs en el build
+api/_models/
+
 # BD SQLite local (npm run db:migrate con TURSO_DATABASE_URL=file:.data/dev.db)
 .data/
-
-# Modelo Piper grande (131 MB) supera límite 100 MB de GitHub sin LFS.
-# Para GitHub: se excluye y se descarga con `npm run download:piper` (ver README).
-# Para distributable ZIP sí se incluye (ver /tmp/englishjet-dist.zip)
-public/piper/en_US-libritts-high.onnx
 
 # Editor directories and files
 .vscode/*

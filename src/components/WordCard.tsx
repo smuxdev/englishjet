@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Word } from "../types/vocabulary";
 import { useVocabularyStorage } from "../hooks/vocabularyContext";
-import { speakPiper, speakNative, isPiperVoice } from "../services/piper";
+import { speakEnglish, isServerVoice } from "../services/tts";
 import { MAX_BOX } from "../data/words";
 import { WordForm } from "./WordForm";
 
@@ -33,18 +33,14 @@ export const WordCard = ({ word }: { word: Word }) => {
   const { toggleLearned, selectedVoice, voices, studyDirection, canEdit, editWord, deleteWord } =
     useVocabularyStorage();
   const isLearned = word.learned;
-  const ready = voices.length > 0 || isPiperVoice(selectedVoice);
+  const ready = voices.length > 0 || isServerVoice(selectedVoice);
   const [loading, setLoading] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [editing, setEditing] = useState(false);
 
   const handleSpeak = async (text: string) => {
-    if (isPiperVoice(selectedVoice)) {
-      setLoading(true);
-      try { await speakPiper(text); } finally { setLoading(false); }
-    } else {
-      speakNative(text, selectedVoice, voices);
-    }
+    setLoading(true);
+    try { await speakEnglish(text, selectedVoice, voices); } finally { setLoading(false); }
   };
 
   const isEnToEs = studyDirection === "en->es";

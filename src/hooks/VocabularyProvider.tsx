@@ -10,7 +10,7 @@ import {
   type WordProgress,
 } from "../data/words";
 import { applyReview, applyUnreview, computeStreak, type ActivityMap } from "../data/activity";
-import { PIPER_VOICE_ID } from "../services/piper";
+import { isServerVoice, migrateVoiceId } from "../services/tts";
 import type { DeckStore } from "../services/deckStore";
 import {
   VocabularyContext,
@@ -56,8 +56,8 @@ export function VocabularyProvider({ store, children }: { store: DeckStore; chil
   const [filter, setFilterState] = useState<FilterStatus>(() =>
     readStored("vocabulary_filter", FILTER_VALUES, "all")
   );
-  const [selectedVoice, setSelectedVoiceState] = useState(
-    () => localStorage.getItem("vocabulary_voice") || PIPER_VOICE_ID
+  const [selectedVoice, setSelectedVoiceState] = useState(() =>
+    migrateVoiceId(localStorage.getItem("vocabulary_voice"))
   );
   const [studyDirection, setStudyDirectionState] = useState<StudyDirection>(() =>
     readStored("vocabulary_direction", DIRECTION_VALUES, "en->es")
@@ -111,6 +111,12 @@ export function VocabularyProvider({ store, children }: { store: DeckStore; chil
     window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
     return () => window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
   }, []);
+
+  // La voz del servidor exige sesión (/api/tts). En modo local (dev bypass o
+  // build estático) se degrada a la mejor voz nativa sin tocar la preferencia
+  // guardada: al volver a entrar con cuenta se recupera.
+  const ttsAvailable = store.mode === "remote";
+  const effectiveVoice = !ttsAvailable && isServerVoice(selectedVoice) ? "" : selectedVoice;
 
   const setSelectedVoice = useCallback((name: string) => {
     setSelectedVoiceState(name);
@@ -405,11 +411,12 @@ export function VocabularyProvider({ store, children }: { store: DeckStore; chil
         mySentences,
         setMySentence,
         canImport: store.mode === "remote",
+        ttsAvailable,
         importSampleDeck,
         goToPage,
         sessionSize,
         setSessionSize,
-        selectedVoice,
+        selectedVoice: effectiveVoice,
         setSelectedVoice,
         voices,
         studyDirection,

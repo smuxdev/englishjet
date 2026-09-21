@@ -8,7 +8,7 @@ import {
 import { checkAnswer, type Verdict } from "../services/answer";
 import { findOccurrence, type ClozeMatch } from "../services/cloze";
 import { validateMySentence } from "../data/mySentences";
-import { speakPiper, speakNative, isPiperVoice } from "../services/piper";
+import { speakEnglish, prefetchEnglish, isServerVoice } from "../services/tts";
 import { StudyCard } from "./StudyCard";
 
 interface SessionCard {
@@ -307,23 +307,26 @@ export const StudySession = ({ onExit }: { onExit: () => void }) => {
     const key = `${cardId}:${wantsBack ? "back" : "front"}`;
     if (spokenRef.current === key) return;
     spokenRef.current = key;
-    if (isPiperVoice(selectedVoice)) {
-      void speakPiper(current.word.englishTerm);
-    } else {
-      speakNative(current.word.englishTerm, selectedVoice, voices);
-    }
+    void speakEnglish(current.word.englishTerm, selectedVoice, voices);
   }, [autoplay, cardId, session.revealed, session.direction, session.mode, current, selectedVoice, voices]);
+
+  // Prefetch del audio que sonará en breve (frase de la tarjeta actual al
+  // revelar, palabra y frase de la siguiente): al pulsar 🔊 sale de la LRU
+  // local sin esperar a la red.
+  const nextCard = session.queue[1];
+  useEffect(() => {
+    if (!isServerVoice(selectedVoice)) return;
+    prefetchEnglish(current?.example);
+    prefetchEnglish(nextCard?.word.englishTerm);
+    prefetchEnglish(nextCard?.example);
+  }, [current, nextCard, selectedVoice]);
 
   // Altavoces manuales de la tarjeta Contexto (palabra y frase)
   const [speaking, setSpeaking] = useState(false);
-  const ttsReady = voices.length > 0 || isPiperVoice(selectedVoice);
+  const ttsReady = voices.length > 0 || isServerVoice(selectedVoice);
   const speak = async (text: string) => {
-    if (isPiperVoice(selectedVoice)) {
-      setSpeaking(true);
-      try { await speakPiper(text); } finally { setSpeaking(false); }
-    } else {
-      speakNative(text, selectedVoice, voices);
-    }
+    setSpeaking(true);
+    try { await speakEnglish(text, selectedVoice, voices); } finally { setSpeaking(false); }
   };
 
   useEffect(() => {

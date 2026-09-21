@@ -61,6 +61,7 @@ export interface VocabularyContextType {
   setSessionSize: (size: number) => void;
   selectedVoice: string;
   setSelectedVoice: (name: string) => void;
+  ttsAvailable: boolean; // voz del servidor (/api/tts) disponible: solo con cuenta (store remoto)
   voices: SpeechSynthesisVoice[];
   studyDirection: StudyDirection;
   setStudyDirection: (dir: StudyDirection) => void;

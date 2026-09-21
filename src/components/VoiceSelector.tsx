@@ -1,5 +1,5 @@
 import { useVocabularyStorage } from "../hooks/vocabularyContext";
-import { PIPER_VOICE_ID } from "../services/piper";
+import { SERVER_VOICE_ID } from "../services/tts";
 
 function scoreVoice(v: SpeechSynthesisVoice): number {
   const n = v.name.toLowerCase();
@@ -14,7 +14,7 @@ function scoreVoice(v: SpeechSynthesisVoice): number {
 }
 
 export const VoiceSelector = () => {
-  const { voices, selectedVoice, setSelectedVoice } = useVocabularyStorage();
+  const { voices, selectedVoice, setSelectedVoice, ttsAvailable } = useVocabularyStorage();
 
   const englishVoices = voices.filter((v) => v.lang.startsWith("en"));
   const displayVoices = englishVoices
@@ -24,7 +24,7 @@ export const VoiceSelector = () => {
   // Si la voz guardada ya no pasa el corte de puntuación (otro navegador/SO),
   // se añade igualmente para que el select refleje la voz realmente en uso.
   const selectedMissing =
-    selectedVoice !== PIPER_VOICE_ID && !displayVoices.some((v) => v.name === selectedVoice)
+    selectedVoice !== SERVER_VOICE_ID && selectedVoice !== "" && !displayVoices.some((v) => v.name === selectedVoice)
       ? englishVoices.find((v) => v.name === selectedVoice)
       : undefined;
 
@@ -38,9 +38,13 @@ export const VoiceSelector = () => {
         onChange={(e) => setSelectedVoice(e.target.value)}
         className="text-xs rounded-lg px-2 py-1.5 border outline-none cursor-pointer bg-white text-slate-700 border-slate-300 focus:border-primary"
         style={{ maxWidth: 220 }}
-        title={`${displayVoices.length} voces ★ + Piper`}
+        title={ttsAvailable ? `Voz neuronal del servidor + ${displayVoices.length} voces del navegador` : `${displayVoices.length} voces del navegador`}
       >
-        <option value={PIPER_VOICE_ID}>★ Piper LibriTTS High (en_US)</option>
+        {ttsAvailable ? (
+          <option value={SERVER_VOICE_ID}>★ Voz neuronal (servidor, en-US)</option>
+        ) : (
+          <option value="">Automática (navegador)</option>
+        )}
         {selectedMissing && (
           <option value={selectedMissing.name}>
             {selectedMissing.name.replace("Google ", "").replace("Microsoft ", "")} ({selectedMissing.lang})

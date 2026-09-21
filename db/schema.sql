@@ -54,3 +54,26 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   fail_count   INTEGER NOT NULL DEFAULT 0,
   window_start TEXT NOT NULL
 );
+
+-- Caché de audio TTS (Google Cloud Text-to-Speech), compartida entre usuarios:
+-- cada texto se sintetiza UNA vez. Clave = sha1(voz|velocidad|texto normalizado).
+-- El audio (Opus, 3-10 KB) vive en la fila: se lee y escribe entero, sin CDN
+-- intermedia (la respuesta lleva Cache-Control immutable para el navegador).
+CREATE TABLE IF NOT EXISTS tts_cache (
+  key        TEXT PRIMARY KEY,
+  text       TEXT NOT NULL,
+  voice      TEXT NOT NULL,
+  mime       TEXT NOT NULL,
+  audio      BLOB NOT NULL,
+  chars      INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+);
+
+-- Cuota diaria de síntesis por usuario (solo cuentan los MISS de caché: lo que
+-- cuesta dinero). Protege la factura frente a una cuenta que dispare peticiones.
+CREATE TABLE IF NOT EXISTS tts_usage (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date    TEXT NOT NULL,                        -- YYYY-MM-DD (UTC)
+  chars   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, date)
+);
