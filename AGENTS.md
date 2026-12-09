@@ -16,6 +16,10 @@ English Jet es una aplicación web para aprender vocabulario en inglés:
 
 ## Problemas y Soluciones
 
+### Operations and new-project handoff (2026-12-09)
+- `docs/OPERATIONS.md` records verified GitHub/Vercel/Turso identifiers, access prerequisites, local development, deployment, schema/bootstrap limitations, backup procedures, and an independent-project provisioning playbook with a cross-session handoff prompt. Read it before infrastructure operations or creating a similar project.
+- Corrected stale README claims about anonymous production access and missing database configuration, aligned the recommended Node runtime with the linked Vercel project, and corrected obsolete Google/Opus schema comments. Credentials remain outside documentation.
+
 ### 1. Tailwind v4 sin estilos
 - **Problema**: `src/index.css` usaba sintaxis v3 (`@tailwind base/components/utilities`) y el proyecto usa Tailwind v4 con `@tailwindcss/vite` → todo blanco
 - **Solución**: `src/index.css:1` → `@import "tailwindcss";`

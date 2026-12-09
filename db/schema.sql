@@ -55,10 +55,10 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   window_start TEXT NOT NULL
 );
 
--- Caché de audio TTS (Google Cloud Text-to-Speech), compartida entre usuarios:
--- cada texto se sintetiza UNA vez. Clave = sha1(voz|velocidad|texto normalizado).
--- El audio (Opus, 3-10 KB) vive en la fila: se lee y escribe entero, sin CDN
--- intermedia (la respuesta lleva Cache-Control immutable para el navegador).
+-- Server-generated Piper MP3 cache, shared across users:
+-- each text is synthesized once; key = sha1(voice|speed|normalized text).
+-- MP3 audio lives in the row and is read/written as a whole, without a CDN
+-- intermediary; responses use immutable browser caching.
 CREATE TABLE IF NOT EXISTS tts_cache (
   key        TEXT PRIMARY KEY,
   text       TEXT NOT NULL,
@@ -69,8 +69,8 @@ CREATE TABLE IF NOT EXISTS tts_cache (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
 );
 
--- Cuota diaria de síntesis por usuario (solo cuentan los MISS de caché: lo que
--- cuesta dinero). Protege la factura frente a una cuenta que dispare peticiones.
+-- Daily per-user synthesis quota: only cache misses count.
+-- Limits CPU consumption by accounts requesting uncached speech.
 CREATE TABLE IF NOT EXISTS tts_usage (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date    TEXT NOT NULL,                        -- YYYY-MM-DD (UTC)
